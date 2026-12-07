@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Query performance rework | Peter Lee</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/site/story.css">
+<script data-goatcounter="https://plrez.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="top"><a class="back" id="back" href="/#work">← Back to Portfolio</a></div>
+<main>
+  <p class="tag">Data &amp; Databases · Real work</p>
+  <h1>Query performance rework</h1>
+  <p class="lead">Execution time cut 35% on clinical trial systems.</p>
+
+  <section>
+    <h2>The problem</h2>
+    <p>Performance bottlenecks slowed access to trial data.</p>
+  </section>
+
+  <section>
+    <h2>What I did</h2>
+    <p>Diagnosed the bottlenecks and re-engineered query and data-access patterns.</p>
+  </section>
+
+  <section class="result">
+    <h2>The result</h2>
+    <p>35% faster execution and quicker visibility for stakeholders.</p>
+  </section>
+
+  <div class="example">
+    <h2 class="big">See it with an example</h2>
+    <p class="note">An illustration with made-up tables and data, showing the kind of fix involved. The 35% above comes from the real systems, not from this example.</p>
+
+    <section>
+      <h2>The question</h2>
+      <p>A study coordinator asks: <b>"Which patients at Site 12 missed a visit in March 2018?"</b></p>
+      <p>The trial has 5,000 patients and 200,000 visits on file. Only 24 of those visits answer the question.</p>
+    </section>
+
+    <section>
+      <h2>Why it was slow</h2>
+      <p>Picture a filing room with 200,000 visit forms and no labels on the drawers. To find 24 of them, someone has to pull and read every form.</p>
+      <div class="bars">
+        <div><span>Before: visit records checked</span><i style="width:100%"></i><b>200,000</b></div>
+        <div><span>After: visit records picked up</span><i class="small" style="width:1%"></i><b>24</b></div>
+      </div>
+      <p>Same question, same answer. The database just stops reading things it does not need.</p>
+    </section>
+
+    <section>
+      <h2>The answer both versions give</h2>
+      <table>
+        <tr><th>Patient</th><th>Visit</th><th>Missed on</th></tr>
+        <tr><td>P-04712</td><td>14</td><td>1 Mar 2018</td></tr>
+        <tr><td>P-02962</td><td>14</td><td>2 Mar 2018</td></tr>
+        <tr><td>P-04862</td><td>10</td><td>2 Mar 2018</td></tr>
+        <tr><td colspan="3">… 21 more</td></tr>
+      </table>
+    </section>
+
+    <section>
+      <h2>Before</h2>
+<pre><code>SELECT *
+FROM Visits v
+JOIN Patients p ON p.PatientID = v.PatientID
+WHERE v.PatientID IN (SELECT PatientID FROM Patients WHERE SiteID = 12)
+  AND YEAR(v.ScheduledDate) = 2018
+  AND MONTH(v.ScheduledDate) = 3
+  AND v.Status = 'Missed';</code></pre>
+    </section>
+
+    <section>
+      <h2>After</h2>
+<pre><code>SELECT p.PatientCode, v.VisitNumber, v.ScheduledDate
+FROM Patients p
+JOIN Visits v ON v.PatientID = p.PatientID
+WHERE p.SiteID = 12
+  AND v.Status = 'Missed'
+  AND v.ScheduledDate &gt;= '20180301'
+  AND v.ScheduledDate &lt;  '20180401';
+
+CREATE INDEX IX_Patients_Site
+  ON Patients (SiteID) INCLUDE (PatientCode);
+
+CREATE INDEX IX_Visits_Patient
+  ON Visits (PatientID, Status, ScheduledDate) INCLUDE (VisitNumber);</code></pre>
+    </section>
+
+    <section>
+      <h2>The three changes, in plain English</h2>
+      <ol>
+        <li><b>Ask only for what you need.</b> <code>SELECT *</code> carries every column of every match. The coordinator needs three.</li>
+        <li><b>Ask for dates as a range.</b> Taking the year and month out of every stored date forces the database to work on each one first. "From 1 March up to 1 April" can be looked up directly.</li>
+        <li><b>Label the drawers.</b> An index is like labelled tabs in the filing room: go to Site 12's patients, then straight to their missed visits in March.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>How to prove a fix like this</h2>
+      <ol>
+        <li>Run the old and new query and confirm they return the same rows.</li>
+        <li>Compare how much each one reads and how long it takes.</li>
+        <li>Check that the new indexes do not slow down saving new data more than they speed up finding it.</li>
+      </ol>
+    </section>
+  </div>
+</main>
+<script>
+  if (location.search === '?look=c') {
+    document.documentElement.className = 'c';
+    document.getElementById('back').href = '/site/c.html#work';
+  }
+</script>
+</body>
+</html>

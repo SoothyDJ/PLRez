@@ -5,6 +5,35 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Support Ops Performance Dashboard</title>
     <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  (function () {
+    var bg = {50:'#fff',700:'#ebe6da',800:'#ffffff',900:'#f4f1ea',950:'#f4f1ea',600:'#d8d3c6'};
+    var tx = {50:'#111',100:'#111',200:'#111',300:'#2b2b2b',400:'#5f5a50',500:'#5f5a50'};
+    var ln = {500:'#bdb7a8',600:'#d8d3c6',700:'#d8d3c6',800:'#d8d3c6',900:'#d8d3c6'};
+    var hot = {300:'#ff4d1c',400:'#ff4d1c',500:'#ff4d1c',600:'#ff4d1c',700:'#e23f12',800:'#c2330b',900:'#ffd9cc'};
+    var hotText = {100:'#c2330b',200:'#c2330b',300:'#c2330b',400:'#c2330b',500:'#c2330b',600:'#c2330b'};
+    var dim = {200:'#111',300:'#111',400:'#5f5a50'};
+    function status(a, b) { return {200:a,300:a,400:b}; }
+    var status_ = {green:status('#166534','#15803d'),emerald:status('#065f46','#047857'),red:status('#991b1b','#b91c1c'),
+                   yellow:status('#854d0e','#a16207'),amber:status('#92400e','#b45309'),orange:status('#9a3412','#c2410c'),
+                   blue:status('#1e40af','#1d4ed8'),cyan:status('#155e75','#0e7490')};
+    var text = {white:'#111',slate:tx,gray:tx,purple:hotText,indigo:hotText,violet:hotText};
+    Object.keys(status_).forEach(function (k) { text[k] = status_[k]; });
+    var back = {slate:bg,gray:bg,purple:hot,indigo:hot,violet:hot};
+    var line = {slate:ln,gray:ln,purple:hot,indigo:hot,violet:hot,white:'#d8d3c6'};
+    window.tailwind = window.tailwind || {};
+    var cfg = tailwind.config || {};
+    cfg.theme = cfg.theme || {};
+    cfg.theme.extend = Object.assign(cfg.theme.extend || {}, {textColor:text, backgroundColor:back, borderColor:line,
+      divideColor:line, gradientColorStops:{slate:bg,purple:hot,indigo:hot,violet:hot}, ringColor:line});
+    tailwind.config = cfg;
+  })();
+</script>
+<script>
+  (function () { var x = tailwind.config.theme.extend;
+    var hot = {400:'#ff4d1c',500:'#ff4d1c',600:'#ff4d1c',700:'#e23f12',800:'#ff4d1c'}, txt = {400:'#c2330b',500:'#c2330b',600:'#c2330b',700:'#c2330b'};
+    x.backgroundColor.blue = hot; x.borderColor.blue = hot; x.textColor.blue = txt; })();
+</script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-annotation/3.0.1/chartjs-plugin-annotation.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -12,24 +41,25 @@
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
         .code-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
-        .code-scroll::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
-        .code-scroll::-webkit-scrollbar-track { background: #1f2937; }
+        .code-scroll::-webkit-scrollbar-thumb { background: #ebe6da; border-radius: 4px; }
+        .code-scroll::-webkit-scrollbar-track { background: #ffffff; }
         .nav-item { transition: all 0.2s; border-right: 2px solid transparent; }
-        .nav-item:hover { background: rgba(255,255,255,0.06); }
-        .nav-item.active { background: rgba(59,130,246,0.15); border-right-color: #3b82f6; }
+        .nav-item:hover { background: rgba(17,17,17,0.06); }
+        .nav-item.active { background: rgba(255,77,28,0.15); border-right-color: #ff4d1c; }
         .kpi-card { transition: transform 0.15s, box-shadow 0.15s; }
         .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.07); }
         .pulse-dot { animation: pulse 2s infinite; }
         @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
         .filter-btn { transition: all 0.15s; }
-        .filter-btn.active { background: #1e40af; color: #fff; }
+        .filter-btn.active { background: #1e40af; color: #111111; }
     </style>
+<link rel="stylesheet" href="/site/demo-theme.css">
 </head>
 <body class="text-gray-800">
 
 <style>
-  #plrez-back-btn{position:fixed;top:1rem;left:1rem;z-index:9999;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem .5rem .9rem;background:#915eff;color:#fff !important;text-decoration:none !important;border-radius:9999px;font-family:Poppins,system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;font-size:13px;box-shadow:0 8px 24px -4px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);transition:transform .15s ease,background .15s ease,color .15s ease;letter-spacing:.02em}
-  #plrez-back-btn:hover{background:#fff;color:#915eff !important;transform:translateX(-2px)}
+  #plrez-back-btn{position:fixed;top:1rem;left:1rem;z-index:9999;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem .5rem .9rem;background:#ff4d1c;color:#111111 !important;text-decoration:none !important;border-radius:9999px;font-family:Poppins,system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;font-size:13px;box-shadow:0 8px 24px -4px rgba(0,0,0,.4);border:1px solid rgba(17,17,17,0.46);transition:transform .15s ease,background .15s ease,color .15s ease;letter-spacing:.02em}
+  #plrez-back-btn:hover{background:#fff;color:#c2330b !important;transform:translateX(-2px)}
 </style>
 <a href="/" id="plrez-back-btn">← Back to Portfolio</a>
 
@@ -1533,13 +1563,13 @@ function exportCSV() {
 function initTrendChart() {
     const ctx = document.getElementById('trendChart').getContext('2d');
     const g = ctx.createLinearGradient(0,0,0,260);
-    g.addColorStop(0,'rgba(59,130,246,0.15)'); g.addColorStop(1,'rgba(59,130,246,0)');
+    g.addColorStop(0,'rgba(17,17,17,0.15)'); g.addColorStop(1,'rgba(17,17,17,0)');
     trendChartInst = new Chart(ctx, {
         type:'line',
         data:{
             labels: PERIODS['30d'].trendLabels,
             datasets:[
-                { label:'AHT (min)', data:PERIODS['30d'].aht, borderColor:'#3b82f6', backgroundColor:g, fill:true, tension:0.4, borderWidth:2, pointBackgroundColor:'#3b82f6', pointRadius:4, yAxisID:'y' },
+                { label:'AHT (min)', data:PERIODS['30d'].aht, borderColor:'#111111', backgroundColor:g, fill:true, tension:0.4, borderWidth:2, pointBackgroundColor:'#111111', pointRadius:4, yAxisID:'y' },
                 { label:'CSAT Score', data:PERIODS['30d'].csat, borderColor:'#10b981', borderDash:[5,5], borderWidth:2, tension:0.4, pointBackgroundColor:'#10b981', pointRadius:4, yAxisID:'y1' }
             ]
         },
@@ -1547,11 +1577,11 @@ function initTrendChart() {
             responsive:true, maintainAspectRatio:false,
             interaction:{mode:'index',intersect:false},
             plugins:{
-                annotation:{annotations:{aiLaunch:{type:'line',xMin:3,xMax:3,display:true,borderColor:'#ef4444',borderWidth:1.5,borderDash:[4,4],label:{content:'AI Launch',display:true,position:'start',backgroundColor:'#ef4444',color:'white',font:{size:10}}}}},
+                annotation:{annotations:{aiLaunch:{type:'line',xMin:3,xMax:3,display:true,borderColor:'#ef4444',borderWidth:1.5,borderDash:[4,4],label:{content:'AI Launch',display:true,position:'start',backgroundColor:'#ef4444',color:'#111111',font:{size:10}}}}},
                 legend:{position:'top',labels:{font:{size:11},boxWidth:12,padding:16}}
             },
             scales:{
-                y:{type:'linear',position:'left',title:{display:true,text:'Handle Time (min)',font:{size:10}},grid:{color:'#f1f5f9'},ticks:{font:{size:10}}},
+                y:{type:'linear',position:'left',title:{display:true,text:'Handle Time (min)',font:{size:10}},grid:{color:'#e8e3d7'},ticks:{font:{size:10}}},
                 y1:{type:'linear',position:'right',min:3.5,max:5.2,grid:{drawOnChartArea:false},title:{display:true,text:'CSAT',font:{size:10}},ticks:{font:{size:10}}}
             }
         }
@@ -1563,7 +1593,7 @@ function initCategoryChart() {
         type:'doughnut',
         data:{
             labels:['Technical','Billing','Account','Shipping','Returns'],
-            datasets:[{data:PERIODS['30d'].catData,backgroundColor:['#3b82f6','#f59e0b','#8b5cf6','#10b981','#ef4444'],borderWidth:0,hoverOffset:6}]
+            datasets:[{data:PERIODS['30d'].catData,backgroundColor:['#111111','#f59e0b','#ff4d1c','#10b981','#ef4444'],borderWidth:0,hoverOffset:6}]
         },
         options:{
             responsive:true,maintainAspectRatio:false,
@@ -1592,10 +1622,10 @@ function initSlaChart() {
             responsive:true,maintainAspectRatio:false,
             plugins:{
                 legend:{display:false},
-                annotation:{annotations:{target:{type:'line',yMin:95,yMax:95,borderColor:'#94a3b8',borderWidth:1,borderDash:[4,4],label:{content:'Target 95%',display:true,position:'end',font:{size:9},backgroundColor:'transparent',color:'#94a3b8'}}}}
+                annotation:{annotations:{target:{type:'line',yMin:95,yMax:95,borderColor:'#d8d3c6',borderWidth:1,borderDash:[4,4],label:{content:'Target 95%',display:true,position:'end',font:{size:9},backgroundColor:'transparent',color:'#5f5a50'}}}}
             },
             scales:{
-                y:{min:88,max:100,grid:{color:'#f1f5f9'},ticks:{font:{size:9},callback:v=>v+'%'}},
+                y:{min:88,max:100,grid:{color:'#e8e3d7'},ticks:{font:{size:9},callback:v=>v+'%'}},
                 x:{grid:{display:false},ticks:{font:{size:9}}}
             }
         }
@@ -1776,8 +1806,8 @@ function initSLAViewChart() {
         data:{ labels:PERIODS[slaViewPeriod].slaLabels, datasets:[{ label:'SLA %', data:vals, backgroundColor:vals.map(v=>v>=95?'#10b981':'#f59e0b'), borderRadius:5, borderSkipped:false }] },
         options:{
             responsive:true, maintainAspectRatio:false,
-            plugins:{ legend:{display:false}, annotation:{annotations:{target:{type:'line',yMin:95,yMax:95,borderColor:'#94a3b8',borderWidth:1.5,borderDash:[5,5],label:{content:'Target 95%',display:true,position:'end',font:{size:10},backgroundColor:'transparent',color:'#64748b'}}}} },
-            scales:{ y:{min:85,max:100,grid:{color:'#f1f5f9'},ticks:{font:{size:10},callback:v=>v+'%'}}, x:{grid:{display:false},ticks:{font:{size:10}}} }
+            plugins:{ legend:{display:false}, annotation:{annotations:{target:{type:'line',yMin:95,yMax:95,borderColor:'#d8d3c6',borderWidth:1.5,borderDash:[5,5],label:{content:'Target 95%',display:true,position:'end',font:{size:10},backgroundColor:'transparent',color:'#5f5a50'}}}} },
+            scales:{ y:{min:85,max:100,grid:{color:'#e8e3d7'},ticks:{font:{size:10},callback:v=>v+'%'}}, x:{grid:{display:false},ticks:{font:{size:10}}} }
         }
     });
 }

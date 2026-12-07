@@ -10,15 +10,15 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg:     #050816;
-      --card:   #151030;
-      --card2:  #1d1836;
-      --accent: #915eff;
-      --accent2: #b083ff;
-      --text:   #fff;
-      --muted:  #aaa6c3;
-      --green:  #4ade80;
-      --red:    #f87171;
+      --bg:     #f4f1ea;
+      --card:   #ffffff;
+      --card2:  #ffffff;
+      --accent: #ff4d1c;
+      --accent2: #c2330b;
+      --text:   #111111;
+      --muted:  #5f5a50;
+      --green:  #18813e;
+      --red:    #8e0b0b;
     }
 
     body {
@@ -34,13 +34,13 @@
       top: 1.25rem;
       left: 1.25rem;
       background: var(--accent);
-      color: #fff;
+      color: #111111;
       padding: 0.5rem 1.25rem;
       border-radius: 9999px;
       font-weight: 700;
       font-size: 14px;
       text-decoration: none;
-      box-shadow: 0 4px 18px rgba(145,94,255,.4);
+      box-shadow: 0 4px 18px rgba(17,17,17,0.16);
       z-index: 100;
       transition: background .2s, color .2s;
     }
@@ -52,7 +52,7 @@
     .app-header h1 {
       font-size: 2rem;
       font-weight: 700;
-      background: linear-gradient(90deg, var(--accent), #c084fc);
+      background: linear-gradient(90deg, var(--accent), #c2330b);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
@@ -62,7 +62,7 @@
 
     .card {
       background: var(--card);
-      border: 1px solid rgba(145,94,255,.2);
+      border: 1px solid #111111;
       border-radius: 1rem;
       padding: 1.5rem;
       margin-bottom: 1.25rem;
@@ -95,7 +95,7 @@
     }
     .flow-box {
       background: var(--card);
-      border: 1px solid rgba(145,94,255,.3);
+      border: 1px solid #111111;
       border-radius: 0.5rem;
       padding: 0.8rem 1rem;
       text-align: center;
@@ -105,7 +105,7 @@
     .flow-box span { display: block; color: var(--muted); font-size: 11px; margin-top: 0.3rem; line-height: 1.4; }
     .flow-arrow { color: var(--accent2); font-size: 20px; font-weight: 700; }
 
-    .idea-item { padding: 0.8rem 0; border-top: 1px solid rgba(145,94,255,.15); }
+    .idea-item { padding: 0.8rem 0; border-top: 1px solid #111111; }
     .idea-item:first-of-type { border-top: none; padding-top: 0; }
     .idea-title {
       font-size: 13.5px;
@@ -121,7 +121,7 @@
       font-size: 10.5px;
       font-weight: 600;
       color: var(--accent2);
-      background: rgba(145,94,255,.12);
+      background: rgba(255,77,28,0.12);
       padding: 0.15rem 0.5rem;
       border-radius: 9999px;
     }
@@ -129,7 +129,7 @@
 
     .btn {
       background: var(--accent);
-      color: #fff;
+      color: #111111;
       border: none;
       border-radius: 0.5rem;
       padding: 0.6rem 1.5rem;
@@ -144,14 +144,14 @@
     .btn:disabled { opacity: 0.4; cursor: not-allowed; }
     .btn-sm { padding: 0.3rem 0.9rem; font-size: 12px; }
     .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
-    .btn-outline:hover:not(:disabled) { background: var(--accent); color: #fff; }
+    .btn-outline:hover:not(:disabled) { background: var(--accent); color: #111111; }
 
     .kb-actions { display: flex; gap: 0.6rem; margin-bottom: 0.9rem; flex-wrap: wrap; }
     #kb-text {
       width: 100%;
       min-height: 160px;
       background: var(--card2);
-      border: 1px solid rgba(145,94,255,.3);
+      border: 1px solid #111111;
       border-radius: 0.5rem;
       padding: 0.8rem;
       color: var(--text);
@@ -171,7 +171,7 @@
       flex: 1;
       min-width: 260px;
       background: var(--card2);
-      border: 1px solid rgba(145,94,255,.3);
+      border: 1px solid #111111;
       border-radius: 0.5rem;
       padding: 0.6rem 1rem;
       color: var(--text);
@@ -202,14 +202,14 @@
     #chat-log { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; max-height: 420px; overflow-y: auto; }
     .chat-msg { padding: 0.7rem 1rem; border-radius: 0.7rem; font-size: 14px; line-height: 1.5; max-width: 90%; white-space: pre-wrap; }
     .chat-msg.user { background: var(--card2); align-self: flex-end; }
-    .chat-msg.assistant { background: rgba(145,94,255,.12); border: 1px solid rgba(145,94,255,.25); align-self: flex-start; }
+    .chat-msg.assistant { background: rgba(255,77,28,0.12); border: 1px solid #111111; align-self: flex-start; }
     .chat-msg.empty-state { color: var(--muted); font-size: 13px; align-self: center; }
 
     .chat-row { display: flex; gap: 0.6rem; }
     .chat-row input {
       flex: 1;
       background: var(--card2);
-      border: 1px solid rgba(145,94,255,.3);
+      border: 1px solid #111111;
       border-radius: 0.5rem;
       padding: 0.7rem 1rem;
       color: var(--text);
@@ -235,6 +235,7 @@
     }
     .btn-nuclear:hover:not(:disabled) { background: rgba(248,113,113,.16); border-color: rgba(248,113,113,.45); opacity: 1; }
   </style>
+<link rel="stylesheet" href="/site/demo-theme.css">
 </head>
 <body>
 <a href="/" id="plrez-back-btn">← Back to Portfolio</a>
@@ -442,7 +443,7 @@ A: Do not click any links or attachments. Forward the email as an attachment to 
     $('model-badge').classList.remove('hidden');
     const cb = $('connect-btn');
     cb.textContent = '✓ Connected';
-    cb.style.cssText = 'background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.3);';
+    cb.style.cssText = 'background:rgba(74,222,128,.12);color:#18813e;border:1px solid rgba(74,222,128,.3);';
   }
   refreshAskEnabled();
 
@@ -486,7 +487,7 @@ A: Do not click any links or attachments. Forward the email as an attachment to 
       $('model-badge').classList.remove('hidden');
 
       btn.textContent = '✓ Connected';
-      btn.style.cssText = 'background:rgba(74,222,128,.12);color:#4ade80;border:1px solid rgba(74,222,128,.3);';
+      btn.style.cssText = 'background:rgba(74,222,128,.12);color:#18813e;border:1px solid rgba(74,222,128,.3);';
       refreshAskEnabled();
 
     } catch (e) {

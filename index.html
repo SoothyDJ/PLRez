@@ -1,105 +1,92 @@
 <!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Peter Lee | Portfolio</title>
-    <script type="module" crossorigin src="/assets/index-726e5d71.js"></script>
-    <link rel="stylesheet" href="/assets/index-556ec970.css">
-    <!-- PLRez Analytics — GoatCounter (plrez.goatcounter.com) -->
-    <script data-goatcounter="https://plrez.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
-  </head>
-  <body>
-    <div id="root"></div>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peter Lee | I drive the AI</title>
+<meta name="description" content="Systems analyst with a database background who uses AI to get accurate results faster.">
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/site/base.css">
+<script data-goatcounter="https://plrez.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<style>
+body{background:#f4f1ea;color:#111}
+.heavy,h2{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;text-transform:uppercase;letter-spacing:-.025em;line-height:1}
+h2{font-size:clamp(30px,4.4vw,46px)}
+.o{color:#ff4d1c}
+h1{font-size:clamp(34px,6.7vw,86px);padding:34px 0 22px}
+.row{display:flex;gap:30px;align-items:flex-end;flex-wrap:wrap;border-top:4px solid #111;padding-top:22px}
+.row p{flex:1;min-width:260px;font-size:19px}
+.btn{background:#111;color:#f4f1ea}
+.btn.alt{background:#ff4d1c;color:#111}
+.btn:hover{border-color:#111}
+.band{background:#ff4d1c;margin-top:34px}
+.band .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:18px;padding-block:26px}
+.band b{display:block;font:44px "Arial Black","Segoe UI Black",sans-serif}
+#filters button{border:2px solid #111}
+#filters button.on{background:#111;color:#f4f1ea}
+.card{border:2px solid #111;background:#fff}
+a.card:hover{box-shadow:7px 7px 0 #ff4d1c}
+.more{color:#c2330b}
+.dark{background:#111;color:#f4f1ea}
+.dark .btn{background:#ff4d1c;color:#111}
+.step b{font:48px "Arial Black",sans-serif;color:#ff4d1c}
+.job{border-bottom:2px solid #111}
+.contact{background:#ff4d1c}
+#intro{background:#111;color:#f4f1ea}
+.big{font-size:clamp(36px,8vw,112px);animation:slam .5s cubic-bezier(.2,.8,.2,1) both}
+.strike{position:relative;display:inline-block;margin:6px 18px}
+.strike:after{content:"";position:absolute;left:-2%;top:48%;height:.14em;width:0;background:#ff4d1c;animation:strike .35s ease forwards;animation-delay:inherit}
+.prog{background:#ff4d1c}
+@keyframes slam{0%{opacity:0;transform:scale(2.4)}60%{opacity:1;transform:scale(.96)}100%{transform:scale(1)}}
+@keyframes strike{to{width:104%}}
+.words span{display:block;font:800 21px/1.4 "Arial Black","Segoe UI Black",sans-serif}
+</style>
+</head>
+<body>
 
-    <!-- PLRez AI — unified nav menu. Edit MENUS below to add/remove sections or items. -->
-    <script>
-      (function () {
-        var MENUS = [
-          {
-            id: 'demos',
-            icon: '\u{1F4C1}',
-            label: 'Demos',
-            items: [
-              { href: '/demos/llm-resource.html',          icon: '\u{1F916}', label: 'LLM Resource' },
-              { href: '/demos/support-ops-dashboard.html', icon: '\u{1F4CA}', label: 'Support Ops Dashboard' },
-              { href: '/demos/workday-test-plan.html',     icon: '\u{1F680}', label: 'Workday Test Plan' },
-              { href: '/demos/coming-soon.html',           icon: '\u{1F320}', label: 'Coming Soon' }
-            ]
-          },
-          {
-            id: 'projects',
-            icon: '\u{1F4C2}',
-            label: 'Projects',
-            items: [
-              { href: '/demos/job-seeker.html', icon: '\u{1F4BC}', label: 'Job Seeker' },
-              { href: '#',                      icon: '\u{1F4FA}', label: 'YouTube' },
-              { href: '/demos/ai-agent.html',   icon: '\u{1F9E0}', label: 'AI Agent' }
-            ]
-          }
-        ];
-        var CLOSE_DELAY_MS = 3000;
+<div id="intro" class="heavy" data-audio="/site/intro.mp3">
+  <div class="scene" data-ms="2900"><div class="big">AI is coming<br>for the <span class="o">busywork.</span></div></div>
+  <div class="scene" data-ms="3200"><div class="big"><span class="strike" style="animation-delay:.4s">Reports</span><span class="strike" style="animation-delay:.8s">Queries</span><br><span class="strike" style="animation-delay:1.2s">Tickets</span><span class="strike" style="animation-delay:1.6s">Test plans</span></div></div>
+  <div class="scene" data-ms="2900"><div class="big">The tool<br>isn't the hire.</div></div>
+  <div class="scene" data-ms="2900"><div class="big">The person<br><span class="o">driving it</span> is.</div></div>
+  <div class="scene" data-ms="4900"></div>
+  <button class="skip" type="button">Skip intro →</button><div class="prog"></div>
+</div>
 
-        function build() {
-          if (document.getElementById('plrez-nav')) return;
-          var nav = document.createElement('div');
-          nav.id = 'plrez-nav';
-          var sections = [];
+<header class="wrap">
+  <nav>
+    <a class="home heavy" href="#top" id="top">Peter Lee<span class="o">.</span></a>
+    <span class="links"><a href="#work">Work</a><a href="#ai">How I use AI</a><a href="#experience">Experience</a><a href="#contact">Contact</a></span>
+  </nav>
+  <h1 class="heavy">Hire the person<br>who can <span class="o">drive</span><br>the AI.</h1>
+  <div class="row">
+    <p>I'm a systems analyst with a database background. I use AI to get to an accurate answer faster. Remote, SF Bay Area or Las Vegas.</p>
+    <div><a class="btn alt" href="#work">See the results</a><a class="btn" data-resume>Resume</a><a class="btn" href="#contact">Contact</a></div>
+  </div>
+</header>
 
-          MENUS.forEach(function (menu) {
-            var section = document.createElement('div');
-            section.className = 'plrez-section';
+<div class="band"><div class="wrap"><div class="words"><span>Automation</span><span>Quality Assurance</span><span>Proven Results</span></div><div><b>35%</b>faster queries</div><div><b>60%</b>less backend work</div><div><b>41K+</b>YouTube subscribers</div></div></div>
 
-            var trigger = document.createElement('div');
-            trigger.className = 'plrez-trigger';
-            trigger.innerHTML =
-              '<span>' + menu.icon + '</span>' +
-              '<span>' + menu.label + '</span>' +
-              '<span class="plrez-chevron">›</span>';
-            section.appendChild(trigger);
+<main>
+  <section id="work"><div class="wrap"><h2>The work</h2><div id="filters"></div><div id="work-grid"></div></div></section>
 
-            var list = document.createElement('div');
-            list.className = 'plrez-list';
-            menu.items.forEach(function (item) {
-              var a = document.createElement('a');
-              a.className = 'plrez-item';
-              a.href = item.href;
-              a.innerHTML = '<span>' + item.icon + '</span><span>' + item.label + '</span>';
-              list.appendChild(a);
-            });
-            section.appendChild(list);
-            sections.push(section);
-            nav.appendChild(section);
-          });
+  <section id="ai" class="dark"><div class="wrap"><h2>How I use <span class="o">AI</span></h2><div id="method"></div><a class="btn" id="guide">Read my full LLM guide</a></div></section>
 
-          sections.forEach(function (section) {
-            var timer = null;
-            function open() {
-              sections.forEach(function (s) { if (s !== section) s.classList.remove('open'); });
-              if (timer) { clearTimeout(timer); timer = null; }
-              section.classList.add('open');
-            }
-            function scheduleClose() {
-              if (timer) clearTimeout(timer);
-              timer = setTimeout(function () { section.classList.remove('open'); timer = null; }, CLOSE_DELAY_MS);
-            }
-            section.addEventListener('mouseenter', open);
-            section.addEventListener('mouseleave', scheduleClose);
-            section.addEventListener('mousemove', function () { if (timer) { clearTimeout(timer); timer = null; } });
-            section.addEventListener('focusin', open);
-            section.addEventListener('focusout', scheduleClose);
-          });
+  <section id="experience"><div class="wrap"><h2>Experience</h2><div id="jobs"></div>
+    <p style="margin-top:22px" id="education"></p><div id="skills"></div><a class="btn" data-resume>View full resume</a></div></section>
 
-          document.body.appendChild(nav);
-        }
+  <section id="contact" class="contact"><div class="wrap"><p>Get in touch</p><h2>Contact.</h2>
+    <form id="contact-form">
+      <label>Your Name<input type="text" name="name" placeholder="What's your good name?"></label>
+      <label>Your email<input type="email" name="email" placeholder="What's your web address?"></label>
+      <label>Your Message<textarea rows="7" name="message" placeholder="What you want to say?"></textarea></label>
+      <button class="btn" type="submit">Send</button>
+    </form></div></section>
+</main>
 
-        if (document.readyState === 'loading') {
-          document.addEventListener('DOMContentLoaded', build);
-        } else {
-          build();
-        }
-      })();
-    </script>
-  </body>
+<footer class="wrap">Peter Lee · <button id="replay" type="button">Replay the opening</button></footer>
+
+<script src="/site/content.js"></script>
+<script src="/site/app.js"></script>
+</body>
 </html>

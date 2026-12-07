@@ -5,23 +5,48 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Workday Test Plan Generator | Proof of Work</title>
     <script src="https://cdn.tailwindcss.com"></script>
+<script>
+  (function () {
+    var bg = {50:'#fff',700:'#ebe6da',800:'#ffffff',900:'#f4f1ea',950:'#f4f1ea',600:'#d8d3c6'};
+    var tx = {50:'#111',100:'#111',200:'#111',300:'#2b2b2b',400:'#5f5a50',500:'#5f5a50'};
+    var ln = {500:'#bdb7a8',600:'#d8d3c6',700:'#d8d3c6',800:'#d8d3c6',900:'#d8d3c6'};
+    var hot = {300:'#ff4d1c',400:'#ff4d1c',500:'#ff4d1c',600:'#ff4d1c',700:'#e23f12',800:'#c2330b',900:'#ffd9cc'};
+    var hotText = {100:'#c2330b',200:'#c2330b',300:'#c2330b',400:'#c2330b',500:'#c2330b',600:'#c2330b'};
+    var dim = {200:'#111',300:'#111',400:'#5f5a50'};
+    function status(a, b) { return {200:a,300:a,400:b}; }
+    var status_ = {green:status('#166534','#15803d'),emerald:status('#065f46','#047857'),red:status('#991b1b','#b91c1c'),
+                   yellow:status('#854d0e','#a16207'),amber:status('#92400e','#b45309'),orange:status('#9a3412','#c2410c'),
+                   blue:status('#1e40af','#1d4ed8'),cyan:status('#155e75','#0e7490')};
+    var text = {white:'#111',slate:tx,gray:tx,purple:hotText,indigo:hotText,violet:hotText};
+    Object.keys(status_).forEach(function (k) { text[k] = status_[k]; });
+    var back = {slate:bg,gray:bg,purple:hot,indigo:hot,violet:hot};
+    var line = {slate:ln,gray:ln,purple:hot,indigo:hot,violet:hot,white:'#d8d3c6'};
+    window.tailwind = window.tailwind || {};
+    var cfg = tailwind.config || {};
+    cfg.theme = cfg.theme || {};
+    cfg.theme.extend = Object.assign(cfg.theme.extend || {}, {textColor:text, backgroundColor:back, borderColor:line,
+      divideColor:line, gradientColorStops:{slate:bg,purple:hot,indigo:hot,violet:hot}, ringColor:line});
+    tailwind.config = cfg;
+  })();
+</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
     <style>
-        body { background-color: #0f172a; color: #e2e8f0; font-family: 'Segoe UI', sans-serif; }
-        .glass-panel { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.1); }
-        .gradient-text { background: linear-gradient(to right, #818cf8, #c084fc); -webkit-background-clip: text; color: transparent; }
-        .step-card { border-left: 3px solid #6366f1; transition: all 0.3s ease; }
-        .step-card:hover { transform: translateX(5px); background: rgba(99, 102, 241, 0.1); }
+        body { background-color: #ffffff; color: #111111; font-family: 'Segoe UI', sans-serif; }
+        .glass-panel { background: rgba(255,255,255,0.7); backdrop-filter: blur(10px); border: 1px solid rgba(17,17,17,0.26); }
+        .gradient-text { background: linear-gradient(to right, #0b178e, #c2330b); -webkit-background-clip: text; color: transparent; }
+        .step-card { border-left: 3px solid #111111; transition: all 0.3s ease; }
+        .step-card:hover { transform: translateX(5px); background: rgba(255,77,28,0.1); }
         
         /* Loading Animation */
         .typing::after { content: '...'; animation: blink 1.5s infinite; }
         @keyframes blink { 0% { opacity: 0; } 50% { opacity: 1; } 100% { opacity: 0; } }
     </style>
+<link rel="stylesheet" href="/site/demo-theme.css">
 </head>
 <body class="min-h-screen flex flex-col items-center py-10 px-4">
 <style>
-  #plrez-back-btn{position:fixed;top:1rem;left:1rem;z-index:9999;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem .5rem .9rem;background:#915eff;color:#fff !important;text-decoration:none !important;border-radius:9999px;font-family:Poppins,system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;font-size:13px;box-shadow:0 8px 24px -4px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.2);transition:transform .15s ease,background .15s ease,color .15s ease;letter-spacing:.02em}
-  #plrez-back-btn:hover{background:#fff;color:#915eff !important;transform:translateX(-2px)}
+  #plrez-back-btn{position:fixed;top:1rem;left:1rem;z-index:9999;display:inline-flex;align-items:center;gap:.4rem;padding:.5rem 1rem .5rem .9rem;background:#ff4d1c;color:#111111 !important;text-decoration:none !important;border-radius:9999px;font-family:Poppins,system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;font-size:13px;box-shadow:0 8px 24px -4px rgba(0,0,0,.4);border:1px solid rgba(17,17,17,0.46);transition:transform .15s ease,background .15s ease,color .15s ease;letter-spacing:.02em}
+  #plrez-back-btn:hover{background:#fff;color:#c2330b !important;transform:translateX(-2px)}
 </style>
 <a href="/" id="plrez-back-btn">← Back to Portfolio</a>
 

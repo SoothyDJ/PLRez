@@ -1,0 +1,35 @@
+/* Look B on the demo pages: loaded last in each demo. Colours are converted in the pages themselves. */
+html body{background:#f4f1ea;background-image:none;color:#111;font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+body h1,body h1 *,body h2{color:#111!important;background-image:none!important;-webkit-text-fill-color:currentColor!important}
+body h1,body h2{font-family:"Arial Black","Segoe UI Black",Impact,sans-serif;text-transform:uppercase;letter-spacing:-.02em;color:#111;background:none;-webkit-text-fill-color:currentColor}
+body a[href="/"]{background:#111!important;color:#f4f1ea!important;-webkit-text-fill-color:#f4f1ea;border:2px solid #111!important;border-radius:4px!important;box-shadow:none!important;font-weight:700}
+body a[href="/"] *{color:inherit!important}
+body a[href="/"]:hover{background:#ff4d1c!important;color:#111!important;-webkit-text-fill-color:#111}
+/* keep the back button off the page titles */
+body > #plrez-back-btn + div.fixed{padding-top:76px}
+body .filter-btn.active{background:#111!important;color:#f4f1ea!important}
+body > #plrez-back-btn + .container{padding-top:72px}
+/* dashboard: panels that were built dark or multicolour, redone as B's dark block, orange band and white code window */
+body .bg-gradient-to-br[class*="from-slate"],body .bg-gradient-to-r[class*="from-slate"]{background:#111!important;color:#f4f1ea}
+body [class*="from-slate"][class*="bg-gradient"] *{color:#f4f1ea!important}
+body [class*="from-slate"][class*="bg-gradient"] [class*="bg-"]{background-color:rgba(255,255,255,.08)!important}
+body .bg-gradient-to-br:not([class*="from-slate"]){background:#ff4d1c!important}
+body .bg-gradient-to-br:not([class*="from-slate"]),body .bg-gradient-to-br:not([class*="from-slate"]) *{color:#111!important}
+body .bg-\[\#1e1e1e\]{background:#fff!important}
+body .bg-\[\#2d2d2d\]{background:#ebe6da!important}
+/* dashboard on phones: sidebar becomes a top bar, panels stack, wide tables scroll inside their own box */
+@media(max-width:767px){
+  body > #plrez-back-btn + div.fixed{position:static;width:100%;height:auto;padding:68px 0 8px}
+  body > #plrez-back-btn + div.fixed > div:first-child{margin-bottom:8px}
+  body > #plrez-back-btn + div.fixed > div:last-child{display:none}
+  body > #plrez-back-btn + div.fixed nav{display:flex;overflow-x:auto;gap:4px}
+  body > #plrez-back-btn + div.fixed .nav-item{flex:none;margin:0;white-space:nowrap}
+  body > .ml-56{margin-left:0;padding:14px;max-width:100vw;overflow-x:hidden}
+  .ml-56 .flex{flex-wrap:wrap}
+  .ml-56 .grid{grid-template-columns:minmax(0,1fr)!important}
+  .ml-56 .grid.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ml-56 .grid > *{grid-column:auto!important;min-width:0}
+  .ml-56 table{display:block;max-width:100%;overflow-x:auto}
+  #logicModal > div > div:last-child{flex-direction:column;overflow-y:auto}
+  #logicModal > div > div:last-child > div{width:100%;flex:none}
+}

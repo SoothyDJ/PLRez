@@ -1,0 +1,36 @@
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#f4f1ea;--ink:#111;--hot:#ff4d1c;--deep:#c2330b;--head:"Arial Black","Segoe UI Black",Impact,sans-serif;--case:uppercase}
+:root.c{--bg:#fbfcff;--ink:#16223a;--hot:#2f5bea;--deep:#2f5bea;--head:Georgia,"Times New Roman",serif;--case:none}
+body{font-family:"Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.65;background:var(--bg);color:var(--ink);padding:0 20px 72px}
+.top,main{max-width:860px;margin:0 auto}
+.top{padding:20px 0 34px}
+.back{display:inline-block;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:700;padding:10px 18px;border-radius:4px}
+.back:hover{background:var(--hot)}
+.tag{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--deep);margin-bottom:10px}
+h1,h2{font-family:var(--head);text-transform:var(--case);line-height:1.08}
+h1{font-size:clamp(30px,6vw,60px);letter-spacing:-.02em}
+.lead{font-size:clamp(19px,2.6vw,24px);margin:18px 0 34px;padding-bottom:26px;border-bottom:4px solid var(--ink)}
+section{background:#fff;border:2px solid var(--ink);padding:clamp(20px,4vw,34px);margin-bottom:18px}
+section h2{font-size:20px;margin-bottom:10px}
+section p{font-size:18px}
+section p+p{margin-top:10px}
+section img{max-width:100%;height:auto;margin-top:14px}
+section ul{padding-left:20px}
+.result{background:var(--hot)}
+:root.c .result{color:#fff}
+/* worked example */
+.example{margin-top:46px;padding-top:30px;border-top:4px solid var(--ink)}
+.example h2.big{font-size:clamp(24px,4vw,36px)}
+.note{margin:10px 0 22px;font-size:15px;opacity:.75}
+pre{background:var(--ink);color:var(--bg);padding:18px;overflow-x:auto;font:14px/1.7 Consolas,"Courier New",monospace}
+li code,p code{font-family:Consolas,"Courier New",monospace;font-size:.92em}
+ol{padding-left:22px}
+li{margin-bottom:10px;font-size:18px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #ddd}
+.bars{margin:20px 0}
+.bars div{display:grid;grid-template-columns:1fr auto;column-gap:14px;align-items:center;margin-bottom:14px}
+.bars span{grid-column:1/-1;font-size:15px;font-weight:700}
+.bars i{display:block;height:26px;background:var(--ink)}
+.bars i.small{background:var(--hot);min-width:5px}
+.bars b{font:800 22px var(--head);min-width:92px;text-align:right}
