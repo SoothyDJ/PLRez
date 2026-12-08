@@ -5,6 +5,7 @@
   /* [which pages, box selector, title selector inside the box] */
   var rules = [
     [/\/site\/work\/|data-migration/, 'main section', ':scope > h2'],
+    [/youtube-pipeline/, '.example', ':scope > h2'],
     [/^\/(index\.html)?$/, 'main > section', 'h2'],
     [/^\/(index\.html)?$/, '.work-group', ':scope > h3'],
     [/workday-test-plan/, '.glass-panel:not(#placeholder):not(#loading)', 'h2, h3, h4'],

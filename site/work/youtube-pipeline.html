@@ -6,6 +6,7 @@
 <title>YouTube production pipeline | Peter Lee</title>
 <link rel="icon" type="image/svg+xml" href="/logo.svg">
 <link rel="stylesheet" href="/site/story.css">
+<style>li code,p code,td code{overflow-wrap:anywhere}pre.wrapped{white-space:pre-wrap;overflow-wrap:anywhere}video{display:block;width:100%;height:auto;margin-top:14px;border:2px solid #111;background:#111}</style>
 <script data-goatcounter="https://plrez.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
@@ -30,7 +31,166 @@
     <p>65% less time per video across 40+ published videos.</p>
   </section>
 
-  <!-- Add more here: another <section> with an <h2> and paragraphs, images or a list. -->
+  <div class="example">
+    <h2 class="big">Example 1: Catch a duplicate invoice</h2>
+    <p class="note">A tutorial video made start to finish for this page, from a blank page. It is separate from the channel figures above. The invoices in it are made up. Watch it at the bottom.</p>
+
+    <section>
+      <h2>The problem</h2>
+      <p>A business keeps its bills in an <b>Excel</b> list. The same invoice arrives twice, once as <code>INV-0042</code> and again as <code>INV 42</code>, and gets paid twice.</p>
+      <p>Teaching staff to catch it with a video usually means recording the screen, speaking into a microphone and cutting it together by hand in an editor such as <b>Premiere Pro</b> or <b>CapCut</b>, then redoing it all when one line changes.</p>
+    </section>
+
+    <section>
+      <h2>The solution</h2>
+      <p>The video is written as code, so any line or scene can be changed and rebuilt.</p>
+      <ol>
+        <li><b>Write.</b> Decide what the viewer will be able to do, then write the narration scene by scene.</li>
+        <li><b>Gather.</b> Stock footage, two illustrations, music and sound effects.</li>
+        <li><b>Narrate.</b> A voice model reads the script. A second model listens back and bad takes are recorded again.</li>
+        <li><b>Animate.</b> Each scene is a web page timed to the narration.</li>
+        <li><b>Mix and render.</b> Voice, music and effects are combined, and the pages are turned into an MP4.</li>
+        <li><b>Review.</b> Watch it, list what is wrong, fix the script, rebuild.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>What was used</h2>
+      <p>Each scene of the video also carries a "Made with" label.</p>
+      <div style="overflow-x:auto">
+      <table>
+        <tr><th>Tool</th><th>Its job here</th></tr>
+        <tr><td>Claude Code</td><td>Wrote the script, the scene code and the checks, with me directing and reviewing</td></tr>
+        <tr><td>VoiceBox</td><td>Narration voice, run on my own PC</td></tr>
+        <tr><td>Whisper</td><td>Listened to every voice take and timed the animation to the words</td></tr>
+        <tr><td>HyperFrames</td><td>Turns HTML scenes into video</td></tr>
+        <tr><td>Pexels</td><td>Opening stock footage</td></tr>
+        <tr><td>ComfyUI</td><td>The two illustrations</td></tr>
+        <tr><td>MusicGen</td><td>Background music</td></tr>
+        <tr><td>media-use, Freesound</td><td>Transition and cash register sounds</td></tr>
+        <tr><td>FFmpeg</td><td>Mixed the audio</td></tr>
+        <tr><td>Python</td><td>Ties it together, and the optional duplicate-finding script</td></tr>
+        <tr><td>Excel</td><td>The method the video teaches</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where it runs</h2>
+      <p>On a Windows PC with an NVIDIA graphics card. One folder per video:</p>
+<pre><code>videos\01-duplicate-invoice\
+  make_assets.py        narration, footage, images, music
+  build.py              scenes, captions, labels, audio mix
+  demo\
+    invoices.csv        the made-up invoice list
+    excel_formulas.py   the formulas, and a check of their logic
+    find_duplicates.py  the optional script shown near the end
+  assets\               what make_assets.py produces
+  hf\                   what build.py produces, ready to render
+  duplicate-invoice.mp4 the finished video</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 1: the script</h2>
+      <p>In <code>make_assets.py</code>, each scene is a list of short pieces: what the narrator says, and what the caption shows. Numbers are spelled out for the voice and written as figures on screen.</p>
+<pre><code>LINES = [
+    [("You may be about to pay a bill you already paid.", "You may be about to pay a bill you already paid."),
+     ("Here is how to catch it in Excel.", "Here is how to catch it in Excel.")],
+    [("Invoice forty two from Northwind Supply, twelve hundred fifty dollars, paid.", "Invoice 42 from Northwind Supply, $1,250, paid."),
+     ("Two weeks later it is back, with no dash, and the name in all capital letters.", "Two weeks later it is back, with no dash, and the name in all capital letters.")],
+    ...
+]</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 2: footage, images and music</h2>
+      <p>Open PowerShell in the video's folder:</p>
+<pre><code>python make_assets.py stock images music</code></pre>
+      <p>Every image gets looked at. The first two were unusable (one calendar full of garbled text, one coin with a Bitcoin symbol), so the prompts were rewritten.</p>
+    </section>
+
+    <section>
+      <h2>Step 3: narration that checks itself</h2>
+<pre><code>python make_assets.py voice</code></pre>
+      <p>Each piece is recorded, transcribed back and compared with the script. A poor match is recorded again, three rounds at most. The heart of it:</p>
+<pre><code>letters = lambda t: re.sub(r"[^a-z0-9]", "", t.lower())
+good = lambda key: key in best and best[key]["say"] == keys[key][0] and best[key]["score"] &gt;= 0.93
+for attempt in range(3):
+    todo = [key for key in keys if not good(key)]
+    if not todo:
+        break
+    ...  record every piece in todo, then listen to each take:
+    heard = transcribe.transcribe_video(str(take))
+    if not heard["success"]:
+        sys.exit(f"listening to {key} failed: {heard['error']}")
+    text = heard["text"].strip()
+    score = max(SequenceMatcher(None, letters(text), letters(want)).ratio() for want in keys[key])
+    print(f"  {key} {score:.2f} heard: {text}", flush=True)
+    if key not in best or best[key]["say"] != keys[key][0] or score &gt; best[key]["score"]:
+        best[key] = {"say": keys[key][0], "score": score, "heard": text,
+                     "words": [w for s in heard["segments"] for w in s["words"]]}
+        shutil.copy(take, V / f"{key}.wav")</code></pre>
+      <p>What it printed (shortened):</p>
+<pre class="wrapped"><code>s1_0 1.00 heard: Invoice 42 from Northwind Supply $1,250 paid.
+s3_0 0.95 heard: Step one and column F strip out the letters I and B, the dashes...
+s4_1 1.00 heard: This makes it lowercase and drops company endings.</code></pre>
+      <p>The middle line passed the score but was wrong: the voice cannot spell out "INV". That is why the transcripts get read too. The sentence was rewritten and recorded again.</p>
+    </section>
+
+    <section>
+      <h2>Step 4: the formulas the video teaches</h2>
+      <p>With invoice number in column A, vendor in B, amount in C and status (<code>paid</code> or <code>unpaid</code>) in E, put these in row 2 and fill down. The functions exist in Excel 2007 and newer.</p>
+      <p><b>F2</b>, strip the prefix and punctuation from the invoice number:</p>
+<pre class="wrapped"><code>=SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(UPPER(A2),"INV",""),"-","")," ",""),"#","")</code></pre>
+      <p><b>G2</b>, drop leading zeros:</p>
+<pre class="wrapped"><code>=IFERROR(VALUE(F2),F2)</code></pre>
+      <p><b>H2</b>, clean the vendor name:</p>
+<pre class="wrapped"><code>=SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(SUBSTITUTE(LOWER(B2),".",""),",","")&amp;"|"," inc|","|")," llc|","|")," co|","|"),"|","")</code></pre>
+      <p><b>I2</b>, mark HOLD or CHECK:</p>
+<pre class="wrapped"><code>=IF(E2="paid","",IF(COUNTIFS(H:H,H2,G:G,G2,C:C,C2)&gt;1,"HOLD",IF(COUNTIFS(H:H,H2,C:C,C2)&gt;1,"CHECK","")))</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 5: scenes and sound</h2>
+      <p><code>build.py</code> writes the scenes and times each movement to the narration. This is the first spreadsheet step, where the formula types itself and the cells fill in:</p>
+<pre><code>typed("#fxf", piece(3, 0) + 0.7, 2.4)
+fill("g3", "F", piece(3, 0) + 3.2)
+typed("#fxg", piece(3, 1) + 0.2, 0.8)
+fill("g3", "G", piece(3, 1) + 1.2)</code></pre>
+      <p>Each voice line then gets one steady volume setting before the mix:</p>
+<pre><code># one steady gain per line (no loudnorm: it can pump or clip the ends of short lines)
+filt.append(f"[{len(mix)}:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS,volume={-15 - loudness(line, a, b):.2f}dB,"
+            f"aresample=48000,adelay={int((s['start'] + LEAD) * 1000)}:all=1[v{i}]")
+mix.append(f"[v{i}]")</code></pre>
+<pre><code>python build.py</code></pre>
+      <p>It prints the length of the video and of each scene:</p>
+<pre class="wrapped"><code>total 83.92 s; scenes [4.54, 9.1, 4.1, 12.08, 9.38, 9.58, 9.32, 10.04, 6.68, 9.1]</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 6: check and render</h2>
+<pre><code>cd hf
+npx hyperframes@latest check .
+npx hyperframes@latest render . --output ../duplicate-invoice.mp4 --quality high</code></pre>
+      <p><code>check</code> looks for overlapping, clipped or hard-to-read text before any video is made. The render of this 1:24 video took about a minute and a half.</p>
+    </section>
+
+    <section class="result">
+      <h2>Watch the video</h2>
+      <p>Catch a duplicate invoice before you pay it. 1 minute 24 seconds, with sound.</p>
+      <video controls playsinline preload="metadata" poster="/site/media/duplicate-invoice.jpg" src="/site/media/duplicate-invoice.mp4"></video>
+    </section>
+  </div>
+
+  <div class="example">
+    <h2 class="big">Example 2: Start from a video link</h2>
+    <p class="note">Not made yet. This is where it will go.</p>
+
+    <section>
+      <h2>Coming next</h2>
+      <p>I can also start from a link to a video and rebuild it as a tutorial.</p>
+    </section>
+  </div>
 </main>
 <script>
   if (location.search === '?look=c') {
