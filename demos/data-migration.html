@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data migration workflow | Peter Lee</title>
+<link rel="icon" type="image/svg+xml" href="/logo.svg">
+<link rel="stylesheet" href="/site/story.css">
+<style>li code,p code{overflow-wrap:anywhere}</style>
+<script data-goatcounter="https://plrez.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<div class="top"><a class="back" id="back" href="/#work">← Back to Portfolio</a></div>
+<main>
+  <p class="tag">Data &amp; Databases · Demo</p>
+  <h1>Data migration workflow</h1>
+  <p class="lead">Moving a customer list from Excel to Salesforce, and proving nothing went missing. Example only, with made-up data.</p>
+
+  <section>
+    <h2>The problem</h2>
+    <p>A sales team keeps its customers in an <b>Excel</b> spreadsheet and is moving to <b>Salesforce</b>. Importing the sheet as it is carries the mess across:</p>
+    <ul>
+      <li>The same customer entered twice</li>
+      <li>First and last name crammed into one cell</li>
+      <li>Dates that do not exist, such as 30 February</li>
+      <li>Names typed with inconsistent capitals</li>
+      <li>Customer numbers whose leading zeros Excel can drop</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>The solution</h2>
+    <ol>
+      <li><b>Inventory.</b> List what exists: which Excel files, sheets and columns, and how many rows.</li>
+      <li><b>Map.</b> For every field, write down where it goes and what changes on the way.</li>
+      <li><b>Extract.</b> Save a copy of the sheet as CSV and leave the original untouched.</li>
+      <li><b>Transform.</b> A script applies the map. Rows it cannot convert are set aside with a reason.</li>
+      <li><b>Test load.</b> Load into a Salesforce sandbox (a practice copy), check it, fix the map, repeat.</li>
+      <li><b>Load.</b> Load the cleaned file into the live Salesforce with Data Loader, Salesforce's bulk import tool.</li>
+      <li><b>Reconcile.</b> Account for every source row: loaded, duplicate or rejected.</li>
+    </ol>
+  </section>
+
+  <div class="example">
+    <h2 class="big">See it with an example</h2>
+    <p class="note">Five made-up customer records moving from Excel to Salesforce Contacts.</p>
+
+    <section>
+      <h2>The Excel sheet</h2>
+      <div style="overflow-x:auto">
+      <table>
+        <tr><th>cust_no</th><th>name</th><th>joined</th><th>status</th></tr>
+        <tr><td>0017</td><td>Rivera, Ana</td><td>03/04/2019</td><td>A</td></tr>
+        <tr><td>0018</td><td>Chen, Wei</td><td>11/22/2020</td><td>I</td></tr>
+        <tr><td>0018</td><td>Chen, Wei</td><td>11/22/2020</td><td>I</td></tr>
+        <tr><td>0021</td><td>Okafor, Tobi</td><td>02/30/2021</td><td>A</td></tr>
+        <tr><td>0025</td><td>patel, mira</td><td>7/9/2022</td><td>A</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>The map</h2>
+      <p>This is the reusable part. The next project starts from the same sheet.</p>
+      <div style="overflow-x:auto">
+      <table>
+        <tr><th>From</th><th>To</th><th>Rule</th></tr>
+        <tr><td>cust_no</td><td>Customer_ID__c</td><td>Add "C-", keep leading zeros</td></tr>
+        <tr><td>name</td><td>LastName, FirstName</td><td>Split at the comma, tidy capitals</td></tr>
+        <tr><td>joined</td><td>Joined_On__c</td><td>Month/day/year to year-month-day</td></tr>
+        <tr><td>status</td><td>Is_Active__c</td><td>A is true, I is false, anything else is rejected</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where it runs</h2>
+      <p>On a Windows PC with <b>Python 3</b> installed. Nothing else to install: the script uses only what comes with Python. Everything lives in one folder:</p>
+<pre><code>C:\migration\customers\
+  transform.py                 the script below
+  input\
+    customers.csv              the copy saved from Excel
+  output\                      created by the script
+    salesforce_contacts.csv    goes into Salesforce
+    duplicates.csv             repeats, kept for the record
+    rejected.csv               goes back to the data owner, with reasons</code></pre>
+      <p>To make <code>customers.csv</code>: open the spreadsheet in Excel, choose <b>File → Save As → CSV UTF-8</b>, and save it into <code>input</code>. The first row must read <code>cust_no,name,joined,status</code>, and <code>cust_no</code> must be formatted as text so the zeros stay.</p>
+    </section>
+
+    <section>
+      <h2>The script: transform.py</h2>
+<pre><code id="script">import csv
+from datetime import datetime
+from pathlib import Path
+
+FOLDER = Path(r"C:\migration\customers")
+SOURCE = FOLDER / "input" / "customers.csv"
+OUTPUT = FOLDER / "output"
+
+STATUS = {"A": "true", "I": "false"}
+SOURCE_FIELDS = ["cust_no", "name", "joined", "status"]
+TARGET_FIELDS = ["Customer_ID__c", "LastName", "FirstName", "Joined_On__c", "Is_Active__c"]
+
+def transform(rows):
+    ready, duplicates, rejected = [], [], []
+    seen = set()
+    for row in rows:
+        if row["cust_no"] in seen:
+            duplicates.append(row)
+            continue
+        seen.add(row["cust_no"])
+        try:
+            last, first = row["name"].split(",")
+            ready.append({
+                "Customer_ID__c": "C-" + row["cust_no"],
+                "LastName": last.strip().title(),
+                "FirstName": first.strip().title(),
+                "Joined_On__c": datetime.strptime(row["joined"], "%m/%d/%Y").date().isoformat(),
+                "Is_Active__c": STATUS[row["status"]],
+            })
+        except (ValueError, KeyError) as problem:
+            rejected.append({**row, "reason": str(problem)})
+    return ready, duplicates, rejected
+
+def save(filename, rows, fields):
+    with open(OUTPUT / filename, "w", newline="", encoding="utf-8") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rows)
+
+def main():
+    with open(SOURCE, newline="", encoding="utf-8-sig") as file:
+        rows = list(csv.DictReader(file))
+    ready, duplicates, rejected = transform(rows)
+    OUTPUT.mkdir(exist_ok=True)
+    save("salesforce_contacts.csv", ready, TARGET_FIELDS)
+    save("duplicates.csv", duplicates, SOURCE_FIELDS)
+    save("rejected.csv", rejected, SOURCE_FIELDS + ["reason"])
+    print(f"Read {len(rows)} | ready {len(ready)} | duplicates {len(duplicates)} | rejected {len(rejected)}")
+
+if __name__ == "__main__":
+    main()</code></pre>
+    </section>
+
+    <section>
+      <h2>Run it</h2>
+      <p>Open PowerShell and type:</p>
+<pre><code>cd C:\migration\customers
+python transform.py</code></pre>
+      <p>It prints:</p>
+<pre><code id="printed">Read 5 | ready 3 | duplicates 1 | rejected 1</code></pre>
+    </section>
+
+    <section>
+      <h2>What lands in Salesforce</h2>
+      <div style="overflow-x:auto">
+      <table>
+        <tr><th>Customer_ID__c</th><th>LastName</th><th>FirstName</th><th>Joined_On__c</th><th>Is_Active__c</th></tr>
+        <tr><td>C-0017</td><td>Rivera</td><td>Ana</td><td>2019-03-04</td><td>true</td></tr>
+        <tr><td>C-0018</td><td>Chen</td><td>Wei</td><td>2020-11-22</td><td>false</td></tr>
+        <tr><td>C-0025</td><td>Patel</td><td>Mira</td><td>2022-07-09</td><td>true</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Load into Salesforce</h2>
+      <p>First, create the three custom fields on the Contact object (<code>Customer_ID__c</code>, <code>Joined_On__c</code>, <code>Is_Active__c</code>) and mark <code>Customer_ID__c</code> as an <b>External ID</b>. Then in Data Loader:</p>
+      <ol>
+        <li>Log in to the <b>sandbox</b>.</li>
+        <li>Choose <b>Upsert</b>, the <b>Contact</b> object, and the file <code>C:\migration\customers\output\salesforce_contacts.csv</code>.</li>
+        <li>Match on <code>Customer_ID__c</code>, so running it twice updates records instead of doubling them.</li>
+        <li>Map the columns and run it. Data Loader writes a success file and an error file.</li>
+        <li>Check the records, then repeat the same steps in the live system.</li>
+      </ol>
+    </section>
+
+    <section class="result">
+      <h2>Reconciliation</h2>
+      <p><b>5 in = 3 loaded + 1 duplicate + 1 rejected.</b></p>
+      <p>Rejected: customer 0021, joined 02/30/2021. That date does not exist, so it goes back to the data owner instead of being guessed.</p>
+    </section>
+  </div>
+</main>
+<script>
+  if (location.search === '?look=c') {
+    document.documentElement.className = 'c';
+    document.getElementById('back').href = '/site/c.html#work';
+  }
+</script>
+<script src="/site/collapse.js"></script>
+</body>
+</html>
