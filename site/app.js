@@ -1,4 +1,4 @@
-/* Shared behaviour: opening animation, work filter, experience, contact. */
+/* Shared behaviour: opening animation, work cards, experience, contact. */
 (function () {
   var S = window.SITE;
   function $(s, r) { return (r || document).querySelector(s); }
@@ -10,8 +10,8 @@
     return n;
   }
 
-  /* ---- Work grid + category filter ---- */
-  var grid = $('#work-grid'), filters = $('#filters');
+  /* ---- Work cards, grouped by purpose ---- */
+  var grid = $('#work-grid');
   var look = /c.html$/.test(location.pathname) ? '?look=c' : '';
   function card(w) {
     var c = el('a', 'card'), story = w.kind !== 'Demo';
@@ -22,19 +22,22 @@
     c.appendChild(el('span', 'more', story ? 'Read the story →' : 'Open demo →'));
     return c;
   }
-  function render(cat) {
-    grid.textContent = '';
-    S.work.filter(function (w) { return cat === 'All' || w.cat === cat; })
-          .forEach(function (w) { grid.appendChild(card(w)); });
-    $$('button', filters).forEach(function (b) { b.classList.toggle('on', b.textContent === cat); });
-  }
-  S.categories.forEach(function (cat) {
-    var b = el('button', '', cat);
-    b.type = 'button';
-    b.onclick = function () { render(cat); };
-    filters.appendChild(b);
+  var groups = S.groups.slice();
+  S.work.forEach(function (w) {
+    w.group = w.group || 'More work';
+    if (groups.indexOf(w.group) < 0) groups.push(w.group);
   });
-  render('All');
+  groups.forEach(function (name) {
+    var mine = S.work.filter(function (w) { return w.group === name; });
+    if (!mine.length) return;
+    /* real work first, then demos */
+    mine.sort(function (a, b) { return (a.kind === 'Demo') - (b.kind === 'Demo'); });
+    var box = el('div', 'work-group'), cards = el('div', 'cards');
+    box.appendChild(el('h3', '', name));
+    mine.forEach(function (w) { cards.appendChild(card(w)); });
+    box.appendChild(cards);
+    grid.appendChild(box);
+  });
 
   /* ---- How I use AI ---- */
   S.method.forEach(function (m, i) {
