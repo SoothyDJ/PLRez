@@ -33,7 +33,7 @@
 
   <div class="example">
     <h2 class="big">Example 1: Catch a duplicate invoice</h2>
-    <p class="note">A tutorial video made start to finish for this page, from a blank page. It is separate from the channel figures above. The invoices in it are made up. Watch it at the bottom.</p>
+    <p class="note">A tutorial video made start to finish for this page, from a blank page. It is separate from the channel figures above. The invoices in it are made up. Watch it at the end of this example.</p>
 
     <section>
       <h2>The problem</h2>
@@ -184,11 +184,171 @@ npx hyperframes@latest render . --output ../duplicate-invoice.mp4 --quality high
 
   <div class="example">
     <h2 class="big">Example 2: Start from a video link</h2>
-    <p class="note">Not made yet. This is where it will go.</p>
+    <p class="note">A one-minute Spanish TikTok, rebuilt as a longer English tutorial with its claims checked and an install walkthrough added. Watch it at the end of this example.</p>
 
     <section>
-      <h2>Coming next</h2>
-      <p>I can also start from a link to a video and rebuild it as a tutorial.</p>
+      <h2>The problem</h2>
+      <p>A useful tip is buried in a one-minute <b>TikTok</b>: five add-ons for <b>Claude Code</b>. It is in Spanish, it gives no install commands, and nothing says whether its claims are still true.</p>
+      <p>The original: <a href="https://www.tiktok.com/@revolutia.ai/video/7664321243885145366" target="_blank" rel="noopener">@revolutia.ai on TikTok</a>.</p>
+    </section>
+
+    <section>
+      <h2>The solution</h2>
+      <ol>
+        <li><b>Fetch.</b> Download the video from its link and transcribe it.</li>
+        <li><b>Check.</b> Look up every tool and claim at the source.</li>
+        <li><b>Rewrite.</b> A new script in English, in our own words and voice, with the corrections.</li>
+        <li><b>Add what was missing.</b> Install commands, a disclaimer and a Windows walkthrough.</li>
+        <li><b>Credit.</b> Reuse only the original's screen graphics, muted and labeled.</li>
+        <li><b>Build.</b> Animate, mix and render.</li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>What was used</h2>
+      <p>Everything from Example 1 except Excel and Python's duplicate finder, plus:</p>
+      <div style="overflow-x:auto">
+      <table>
+        <tr><th>Tool</th><th>Its job here</th></tr>
+        <tr><td>yt-dlp</td><td>Downloaded the video from the link</td></tr>
+        <tr><td>Whisper</td><td>Transcribed it, giving an English reading of the Spanish</td></tr>
+        <tr><td>GitHub</td><td>Where each tool's claims were checked</td></tr>
+        <tr><td>Claude Code docs</td><td>Source of the Windows install steps</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Where it runs</h2>
+<pre><code>videos\02-claude-code-setup\
+  source\
+    source.mp4           downloaded from the link
+    transcript.json      what was said, with timings
+  check_facts.py         checks the claims on GitHub
+  make_assets.py         narration, footage, image
+  build.py               scenes, captions, labels, audio mix
+  claude-code-addons.mp4 the finished video</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 1: from link to transcript</h2>
+      <p>The download and transcription tools already existed in my video toolkit:</p>
+<pre class="wrapped"><code>video = download.download_source("https://www.tiktok.com/@revolutia.ai/video/7664321243885145366", "source")
+text = transcribe.transcribe_video(video["videoPath"])</code></pre>
+      <p>The start of what came back (seconds, then speech). It is a rough machine reading, so "Cloud" means Claude:</p>
+<pre class="wrapped"><code> 0.0  If you are moving to Cloud Code, these are the five plugins you need to
+ 4.7  express the maximum tool. The first is Ponyte. Optimize the Cloud Code output
+10.1  and reduce consumption by more than 50% without losing any precision.
+14.7  The second is Code Review. Five IA agents scan your code in parallel and</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 2: check the claims</h2>
+      <p><code>check_facts.py</code> reads each project's own pages:</p>
+<pre><code>def find(path, pattern):
+    """The first line of a file in the repository that matches."""
+    for line in github(path, raw=True).splitlines():
+        text = " ".join(re.sub(r"&lt;[^&gt;]+&gt;|\*\*|&amp;middot;", " ", line).split())
+        if re.search(pattern, text, re.I):
+            return text
+    return "NOT FOUND"
+
+...
+
+print("\nclaims:")
+print("  ponytail   ", find("DietrichGebert/ponytail/readme", r"% code"))
+print("  code-review", find("anthropics/claude-plugins-official/contents/plugins/code-review/README.md", r"parallel agents to independently"))</code></pre>
+<pre><code>python check_facts.py</code></pre>
+<pre class="wrapped"><code>DietrichGebert/ponytail  updated 2026-11-22  license MIT  archived False
+  marketplace 'ponytail', 1 plugin(s)
+anthropics/claude-plugins-official  updated 2026-12-08  license Apache-2.0  archived False
+  marketplace 'claude-plugins-official', 316 plugin(s)
+thedotmack/claude-mem  updated 2026-12-08  license Apache-2.0  archived False
+  marketplace 'thedotmack', 2 plugin(s)
+eugeniughelbur/obsidian-second-brain  updated 2026-12-06  license MIT  archived False
+  marketplace 'obsidian-second-brain', 1 plugin(s)
+
+claims:
+  ponytail    -53% code -41% time -26% cost -45% tokens
+  code-review 4. Launches 4 parallel agents to independently review:
+  claude-mem  Your memory lives in `~/.claude-mem` on your machine. Cloud sync is opt-in. Anonymous usage analytics are on by default; `npx claude-mem telemetry disable` turns them off.
+  obsidian    Your notes stay as Markdown files on your computer. The core commands need no API keys.</code></pre>
+      <p>What changed because of it:</p>
+      <div style="overflow-x:auto">
+      <table>
+        <tr><th>The original said</th><th>What the source says</th></tr>
+        <tr><td>Code Review uses five agents</td><td>Four</td></tr>
+        <tr><td>Ponytail cuts use by more than 50%</td><td>The author reports 45% fewer tokens and 53% less code</td></tr>
+        <tr><td>The Obsidian skill connects every file and function</td><td>It organizes notes, not code</td></tr>
+        <tr><td>Nothing about privacy</td><td>claude-mem has usage analytics on by default</td></tr>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Step 3: write our own script</h2>
+      <p>Same format as Example 1: what the narrator says, then what the caption shows. One scene:</p>
+<pre class="wrapped"><code>[("Number two. Code Review, from Anthropic. Several agents check your pull request at the same time.", "Number 2: Code Review, from Anthropic. Several agents check your pull request at once."),
+ ("The original video says five. The project says four.", "The original video says five agents. The project says four.")],</code></pre>
+<pre><code>python make_assets.py stock voice images</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 4: borrow the graphics, with credit</h2>
+      <p>The original shows screen graphics on top and the presenter below. The script crops to the graphics, drops the sound and puts a credit on screen:</p>
+<pre><code>CREDIT = "Clip: @revolutia.ai on TikTok"
+CROP = "crop=1000:610:40:195"                    # the screen graphics only, not the presenter
+CLIPS = {0: (1.6, 5.0), 2: (8.4, 13.8), 3: (17.2, 21.6), 4: (25.2, 31.6), 5: (32.8, 37.0), 6: (43.5, 50.0)}
+...
+for i, (a, b) in CLIPS.items():
+    length, stretch = scenes[i]["dur"], min(1.5, scenes[i]["dur"] / (b - a))
+    run(["ffmpeg", "-v", "error", "-y", "-ss", str(a), "-t", f"{b - a:.2f}", "-i", str(SOURCE), "-vf",
+         f"{CROP},scale=760:464,setpts={stretch:.3f}*PTS,fps=30,tpad=stop_mode=clone:stop_duration={length:.2f}",
+         "-t", f"{length:.2f}"] + ENCODE + [str(OUT / f"src{i}.mp4")])</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 5: add the walkthrough</h2>
+      <p>The original never shows how to install anything. The new ending covers requirements, installing Claude Code in PowerShell, checking the version, signing in and adding Frontend Design, taken from Anthropic's <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noopener">setup</a> and <a href="https://code.claude.com/docs/en/discover-plugins" target="_blank" rel="noopener">plugin</a> pages. The terminal screens in the video are illustrations.</p>
+<pre class="wrapped"><code>irm https://claude.ai/install.ps1 | iex
+claude --version</code></pre>
+    </section>
+
+    <section>
+      <h2>Step 6: build and render</h2>
+<pre><code>python build.py
+cd hf
+npx hyperframes@latest check .
+npx hyperframes@latest render . --output ../claude-code-addons.mp4 --quality high</code></pre>
+      <p>The result is 2 minutes 34 seconds long.</p>
+    </section>
+
+    <section>
+      <h2>The commands from the video</h2>
+      <p><b>Ponytail</b>, inside Claude Code:</p>
+<pre class="wrapped"><code>/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail</code></pre>
+      <p><b>Code Review</b>, inside Claude Code:</p>
+<pre class="wrapped"><code>/plugin install code-review@claude-plugins-official</code></pre>
+      <p><b>claude-mem</b>, in a terminal:</p>
+<pre class="wrapped"><code>npx claude-mem install
+npx claude-mem telemetry disable</code></pre>
+      <p><b>obsidian-second-brain</b>, inside Claude Code:</p>
+<pre class="wrapped"><code>/plugin marketplace add eugeniughelbur/obsidian-second-brain
+/plugin install obsidian-second-brain@obsidian-second-brain</code></pre>
+      <p><b>Frontend Design, from the official directory</b>, inside Claude Code:</p>
+<pre class="wrapped"><code>/plugin install frontend-design@claude-plugins-official</code></pre>
+    </section>
+
+    <section>
+      <h2>Disclaimer</h2>
+      <p>Apps and skills change quickly, and something better may exist by the time you read this. The list was checked in December 2026. Plugins run code on your computer, so read a project before you install it. These commands were checked against each project's files, not run one by one.</p>
+    </section>
+
+    <section class="result">
+      <h2>Watch the video</h2>
+      <p>5 add-ons for Claude Code, and how to install one on Windows. 2 minutes 34 seconds, with sound.</p>
+      <video controls playsinline preload="metadata" poster="/site/media/claude-code-addons.jpg" src="/site/media/claude-code-addons.mp4"></video>
     </section>
   </div>
 </main>
